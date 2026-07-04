@@ -68,9 +68,13 @@ app.use("/api/trpc/*", async (c) => {
 
 app.all("/api/*", (c) => c.json({ error: "Not Found" }, 404));
 
-export default app;
+export default function handler(req: Request) {
+  return app.fetch(req);
+}
 
-if (env.isProduction) {
+export { app };
+
+if (env.isProduction && !process.env.VERCEL) {
   const { serve } = await import("@hono/node-server");
   const { serveStaticFiles } = await import("./lib/vite");
   serveStaticFiles(app);
@@ -80,3 +84,5 @@ if (env.isProduction) {
     console.log(`Server running on http://localhost:${port}/`);
   });
 }
+
+export { app };
